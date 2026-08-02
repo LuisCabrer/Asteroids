@@ -277,6 +277,10 @@ shoot_sound.set_volume(0.2)
 # Load background image
 bg_surface = pygame.image.load(localResourcesPath + 'bg_space_seamless.png').convert()
 bg_surface = pygame.transform.scale(bg_surface, (screenWidth, screenHeight))
+# Scrolling Variables
+bg_y1 = 0
+bg_y2 = -screenHeight
+scroll_speed = 2  # Increase for faster movement, decrease for slower
 
 
 #shrink shipSurfwace
@@ -350,6 +354,14 @@ while True:
 
     collisionManager.check_collisions()  # Check for collisions
 
+    ## Background updates
+    bg_y1 += scroll_speed
+    bg_y2 += scroll_speed
+    if bg_y1 >= screenHeight:
+        bg_y1 = -screenHeight
+    if bg_y2 >= screenHeight:
+        bg_y2 = -screenHeight
+
     #####################
     ## Now we draw all the elements
     #####################
@@ -357,7 +369,8 @@ while True:
     # Fill background with a nice blue color
     ##screen.fill((0, 0, 19))  # Dark blue color
 
-    screen.blit(bg_surface, (0, 0))
+    screen.blit(bg_surface, (0, bg_y1))
+    screen.blit(bg_surface, (0, bg_y2))
 
     if (not collisionManager.shipExploded):
         myShip.draw(screen)  # Draw the ship on the screen)
