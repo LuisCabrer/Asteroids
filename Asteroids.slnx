@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+    <File Path="Resources/asteroid100.png" />
+    <File Path="Resources/explosion1.png" />
+    <File Path="Resources/firebullet.png" />
+    <File Path="Resources/ship_1.png" />
+  </Folder>
+  <Project Path="Asteroids/Asteroids.pyproj" Type="888888a0-9f3d-457c-b088-3a5042f75d52" Id="2b0bc26a-b670-4295-9413-cbe3710aff38">
+    <Build Project="false" />
+  </Project>
+</Solution>
