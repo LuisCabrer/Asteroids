@@ -1,6 +1,3 @@
-
-from pickle import NONE, TRUE
-
 import pygame
 import pygame.math
 import math
@@ -317,9 +314,10 @@ while True:
             print("key pressed" + str(event.key))
 
             if event.key == pygame.constants.K_SPACE:
-                fire = True
-                myBullets.add_bullet(Bullet(screenWidth // 2, screenHeight // 2, speed=10, angle=myShip.rotationAngle))  # Create a bullet instance
-                shoot_sound.play()                   
+                if not collisionManager.shipExploded:
+                    fire = True
+                    myBullets.add_bullet(Bullet(screenWidth // 2, screenHeight // 2, speed=10, angle=myShip.rotationAngle))  # Create a bullet instance
+                    shoot_sound.play()                   
             elif event.key == pygame.constants.K_RETURN and collisionManager.shipExploded:
                 # Restart the game
                 collisionManager.shipExploded = False
@@ -327,6 +325,10 @@ while True:
                 myBullets = BulletManager()
                 asteroidManager = AsteroidManager()
                 collisionManager = ObjectCollisionManager(myBullets, asteroidManager)
+            elif event.key == pygame.constants.K_ESCAPE:
+                # Quit the game
+                pygame.quit()
+                sys.exit()
 
     # Get the state of all keys
     keys = pygame.key.get_pressed()
@@ -372,10 +374,11 @@ while True:
     screen.blit(bg_surface, (0, bg_y1))
     screen.blit(bg_surface, (0, bg_y2))
 
+    myBullets.draw_bullets(screen)  # Draw the bullets on the screen
+
+    # Draw the ship on top of the bullets so it looks like they are comign out of the ship
     if (not collisionManager.shipExploded):
         myShip.draw(screen)  # Draw the ship on the screen)
-
-    myBullets.draw_bullets(screen)  # Draw the bullets on the screen
 
     asteroidManager.draw_asteroids(screen)  # Draw the asteroids on the screen
 
@@ -395,7 +398,7 @@ while True:
         screen.blit(text, text_rect)
 
         font = pygame.font.Font(None, 40)
-        text = font.render("Press <Enter> to Restart", True, (255, 255, 255))  # Red color
+        text = font.render("Press <Enter> to Restart, <Esc> to Quit", True, (255, 255, 255))  # Red color
         text_rect = text.get_rect(center=(screenWidth // 2, screenHeight // 2 + 50))
 
         screen.blit(text, text_rect)
