@@ -190,8 +190,8 @@ class ObjectCollisionManager:
             for asteroid in self.asteroidManager.asteroids:
                 ## Check if an asteroid collides with the ship
                 dist_vec = pygame.math.Vector2(myShip.center_pos).distance_to(asteroid.center_pos)
-                if dist_vec < 50:
-                    self.shipExplosionLocation = asteroid.center_pos
+                if dist_vec < 80:
+                    self.shipExplosionLocation = myShip.center_pos
                     self.asteroidManager.asteroids.remove(asteroid)
                     # todo: play a different sound for the ship explosion
                     self.explosion.play()                    
@@ -315,7 +315,14 @@ while True:
             if event.key == pygame.constants.K_SPACE:
                 fire = True
                 myBullets.add_bullet(Bullet(screenWidth // 2, screenHeight // 2, speed=10, angle=myShip.rotationAngle))  # Create a bullet instance
-                shoot_sound.play()                 
+                shoot_sound.play()                   
+            elif event.key == pygame.constants.K_RETURN and collisionManager.shipExploded:
+                # Restart the game
+                collisionManager.shipExploded = False
+                collisionManager.asteroidsExploded = 0
+                myBullets = BulletManager()
+                asteroidManager = AsteroidManager()
+                collisionManager = ObjectCollisionManager(myBullets, asteroidManager)
 
     # Get the state of all keys
     keys = pygame.key.get_pressed()
@@ -372,6 +379,12 @@ while True:
         font = pygame.font.Font(None, 74)
         text = font.render("Game Over", True, (255, 0, 0))  # Red color
         text_rect = text.get_rect(center=(screenWidth // 2, screenHeight // 2))
+        screen.blit(text, text_rect)
+
+        font = pygame.font.Font(None, 40)
+        text = font.render("Press <Enter> to Restart", True, (255, 255, 255))  # Red color
+        text_rect = text.get_rect(center=(screenWidth // 2, screenHeight // 2 + 50))
+
         screen.blit(text, text_rect)
 
     pygame.display.flip()

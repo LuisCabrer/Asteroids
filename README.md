@@ -17,5 +17,10 @@ pip install pygame
 If you are new to pygame, I recommend you check out this tutorial:
 https://www.youtube.com/watch?v=AY9MnQ4x3zk
 
-## IDE: You can use your favorite IDE or text editor to run the game. I am using Visual Studio 2026, but you could use Visual Studio Code or your favorite IDE, but make sure you have Python and Pygame installed.
+## IDE: 
+You can use your favorite IDE or text editor to run the game. 
+I am using Visual Studio 2026, but you could use Visual Studio Code or your favorite IDE, but make sure you have Python and Pygame installed.
 
+## Getting started
+1. Clone the repository or download the source code.
+2. Update the resources path to match your local setup in the `main.py` file.  (I still need to figure out a way to make it work without having to change the path in the code)
