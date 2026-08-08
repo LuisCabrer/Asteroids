@@ -3,9 +3,10 @@ import pygame.math
 import math
 import sys
 import random
+import os
 
-
-localResourcesPath = 'C:\\src\\python\\asteroids\\Asteroids\\Resources\\'
+localResourcesPath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Resources")
+##'C:\\src\\python\\asteroids\\Asteroids\\Asteroids\\Resources\\'
 
 #############################
 #  GameObject class
@@ -62,7 +63,7 @@ class Asteroid(GameObject):
     def __init__(self, x, y, speed = 0, motionAngle=0, rotationAngle=0, angularSpeed = 0):
         ## initialize static variables only once
         if not Asteroid.initialized:
-            Asteroid._loadedSurface = pygame.image.load('C:\\src\\python\\asteroids\\Asteroids\\Resources\\asteroid100.png').convert_alpha()  # Class variable to hold the loaded fire bullet surface
+            Asteroid._loadedSurface = pygame.image.load(os.path.join(localResourcesPath, 'asteroid100.png')).convert_alpha()  # Class variable to hold the loaded fire bullet surface
             Asteroid.initialized = True
         ## initialize this instance
         super().__init__(x, y, Asteroid._loadedSurface, (100, 100), rotationAngle=rotationAngle, motionAngle=motionAngle, speed=speed, angularSpeed=angularSpeed)
@@ -80,7 +81,7 @@ class Bullet(GameObject):
     def __init__(self, x, y, speed = 0, angle=0):
         ## initialize static variables only once
         if not Bullet.initialized:
-            Bullet._loadedFireBulletSurface = pygame.image.load('C:\\src\\python\\asteroids\\Asteroids\\Resources\\firebullet.png').convert_alpha()  # Class variable to hold the loaded fire bullet surface
+            Bullet._loadedFireBulletSurface = pygame.image.load(os.path.join(localResourcesPath, 'firebullet.png')).convert_alpha()  # Class variable to hold the loaded fire bullet surface
             Bullet.initialized = True
         ## initialize this instance
         super().__init__(x, y, Bullet._loadedFireBulletSurface, (26, 60), rotationAngle=angle, motionAngle=angle, speed=speed)
@@ -157,11 +158,11 @@ class ObjectCollisionManager:
 
 
     def __init__(self, bulletManager, asteroidManager):
-        self.loadedExplosionSurface = pygame.image.load('C:\\src\\python\\asteroids\\Asteroids\\Resources\\explosion1.png').convert_alpha()  # Load the ship image with transparency')
+        self.loadedExplosionSurface = pygame.image.load(os.path.join(localResourcesPath, 'explosion1.png')).convert_alpha()  # Load the ship image with transparency')
         self.loadedExplosionSurface = pygame.transform.scale(self.loadedExplosionSurface, (100,100))
         self.bulletManager = bulletManager
         self.asteroidManager = asteroidManager
-        self.explosion = pygame.mixer.Sound('C:\\src\\python\\asteroids\\Asteroids\\Resources\\explosion-2759.wav')  # Load the explosion sound effect)
+        self.explosion = pygame.mixer.Sound(os.path.join(localResourcesPath, 'explosion-2759.wav'))  # Load the explosion sound effect)
         self.explosion.set_volume(0.2)  # Set the volume of the explosion sound effect
 
         self.shipExplosionLocation = (0,0)
@@ -178,7 +179,7 @@ class ObjectCollisionManager:
                     self.asteroidManager.asteroids.remove(asteroid)
                     self.asteroidsExploded+=1
                     self.explosion.play()
-                    self.explosions.add(Explosion(asteroid.center_pos, animation_path='c:\\src\\python\\asteroids\\Asteroids\\Resources\\debris_explosion.png', animation_w=5, animation_h=2, frame_delay=20))
+                    self.explosions.add(Explosion(asteroid.center_pos, animation_path = os.path.join(localResourcesPath, 'debris_explosion.png'), animation_w=5, animation_h=2, frame_delay=20))
                     break
 
         ## check for collision between ship and asteroids
@@ -192,7 +193,7 @@ class ObjectCollisionManager:
                     self.asteroidManager.asteroids.remove(asteroid)
                     # todo: play a different sound for the ship explosion
                     self.explosion.play()                    
-                    self.explosions.add(Explosion(self.shipExplosionLocation, frame_delay=35))
+                    self.explosions.add(Explosion(self.shipExplosionLocation, animation_path = os.path.join(localResourcesPath, 'explosion_sheet.png'), frame_delay=35))
                     self.shipExploded = True
                     break
 
@@ -206,7 +207,7 @@ class ObjectCollisionManager:
 class Explosion(pygame.sprite.Sprite):
     initialized = False
 
-    def __init__(self, pos, animation_path = 'C:\\src\\python\\asteroids\\Asteroids\\Resources\\explosion_sheet.png', animation_w= 8, animation_h=8,  frame_delay=40, scale=None):
+    def __init__(self, pos, animation_path = os.path.join(localResourcesPath, 'explosion_sheet.png'), animation_w= 8, animation_h=8,  frame_delay=40, scale=None):
         super().__init__()
         if not Explosion.initialized:
             # --- Load and slice the sprite sheet ---
@@ -262,17 +263,17 @@ pygame.display.set_caption("Asteroids")
 clock = pygame.time.Clock()
 
 ## Load resources
-loadedShipSurface = pygame.image.load(localResourcesPath + 'ship_1.png').convert_alpha()  # Load the ship image with transparency')
+loadedShipSurface = pygame.image.load(os.path.join(localResourcesPath, 'ship_1.png')).convert_alpha()  # Load the ship image with transparency')
 
 pygame.mixer.init()
 
 # Shooting sound
-shoot_sound = pygame.mixer.Sound(localResourcesPath +'firebullet.wav')  # Load the shooting sound effect)
+shoot_sound = pygame.mixer.Sound(os.path.join(localResourcesPath, 'firebullet.wav'))  # Load the shooting sound effect)
 ## lowe volume of shooting sound
 shoot_sound.set_volume(0.2)
 
 # Load background image
-bg_surface = pygame.image.load(localResourcesPath + 'bg_space_seamless.png').convert()
+bg_surface = pygame.image.load(os.path.join(localResourcesPath, 'bg_space_seamless.png')).convert()
 bg_surface = pygame.transform.scale(bg_surface, (screenWidth, screenHeight))
 # Scrolling Variables
 bg_y1 = 0
@@ -293,7 +294,10 @@ collisionManager = ObjectCollisionManager(myBullets, asteroidManager)  # Create 
 asteroid1 = None
 
 ## Load main Font
-fontMain = pygame.font.Font(localResourcesPath + 'C64_Pro_Mono-STYLE.ttf', 20)
+fontMain = pygame.font.Font(os.path.join(localResourcesPath, 'C64_Pro_Mono-STYLE.ttf'), 20)
+
+pygame.mixer.music.load(os.path.join(localResourcesPath,"background.mp3"))
+pygame.mixer.music.play(-1) 
 
 # Main Game Loop
 while True:
