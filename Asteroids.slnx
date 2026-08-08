@@ -1,10 +1,18 @@
 <Solution>
   <Folder Name="/Solution Items/">
+    <File Path="Asteroids/Resources/asteroid100.png" />
+    <File Path="Asteroids/Resources/bd_space_seamless_fl1.png" />
+    <File Path="Asteroids/Resources/bg_space_seamless.png" />
+    <File Path="Asteroids/Resources/bg_space_seamless_fl2.png" />
+    <File Path="Asteroids/Resources/C64_Pro_Mono-STYLE.ttf" />
+    <File Path="Asteroids/Resources/debris_explosion.png" />
+    <File Path="Asteroids/Resources/explosion-2759.wav" />
+    <File Path="Asteroids/Resources/explosion1.png" />
+    <File Path="Asteroids/Resources/explosion_sheet.png" />
+    <File Path="Asteroids/Resources/firebullet.png" />
+    <File Path="Asteroids/Resources/firebullet.wav" />
+    <File Path="Asteroids/Resources/ship_1.png" />
     <File Path="README.md" />
-    <File Path="Resources/asteroid100.png" />
-    <File Path="Resources/explosion1.png" />
-    <File Path="Resources/firebullet.png" />
-    <File Path="Resources/ship_1.png" />
   </Folder>
   <Project Path="Asteroids/Asteroids.pyproj" Type="888888a0-9f3d-457c-b088-3a5042f75d52" Id="2b0bc26a-b670-4295-9413-cbe3710aff38">
     <Build Project="false" />
