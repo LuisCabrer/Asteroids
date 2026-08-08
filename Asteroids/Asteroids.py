@@ -6,7 +6,6 @@ import random
 import os
 
 localResourcesPath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Resources")
-##'C:\\src\\python\\asteroids\\Asteroids\\Asteroids\\Resources\\'
 
 #############################
 #  GameObject class
@@ -91,8 +90,23 @@ class Bullet(GameObject):
 class BulletManager:
     def __init__(self):
         self.bullets = []
+        self.smokeFrames = 0
+        self.smokeSurface = pygame.image.load(os.path.join(localResourcesPath, 'explosion_frame_4.png')).convert_alpha() 
+        self.smokeSurface = pygame.transform.scale(self.smokeSurface, (100, 100))  # Resize the smoke surface
+        self.shootTime = 0
+        self.rechargeTime = 1000 # 1s delay between shots
+
     def add_bullet(self, bullet):
-        self.bullets.append(bullet)
+        self.currentTime = pygame.time.get_ticks()
+        if (self.currentTime - self.shootTime) > self.rechargeTime:  
+            self.bullets.append(bullet)
+            shoot_sound.play()              
+        else:
+            ## start smoking effect
+            self.smokeFrames = self.rechargeTime *60 // 1000
+
+        self.shootTime = self.currentTime
+
     def update_bullets(self):
         for bullet in self.bullets:
             bullet.move()
@@ -103,6 +117,33 @@ class BulletManager:
     def draw_bullets(self, surface):
         for bullet in self.bullets:
             bullet.draw(surface)
+
+        ## Draw an indicator that tells us if we are ready to shoot again
+        self.currentTime = pygame.time.get_ticks()
+        if (self.currentTime - self.shootTime) > self.rechargeTime: 
+            rectangleLength = 100
+        else:
+            rectangleLength =  (100* (self.currentTime - self.shootTime) //self.rechargeTime)
+
+        readyToShootSurface = pygame.Surface((rectangleLength, 10), pygame.SRCALPHA)  # Create a transparent surface
+        if rectangleLength == 100:
+            readyToShootSurface.fill((0, 255, 0, 128))  # Fill it with a semi-transparent green color
+        else:
+            readyToShootSurface.fill((255,0,255,128))   # Fill it with a semi-transparent orange color
+
+        surface.blit(readyToShootSurface, (screenWidth//2-50, screenHeight//2+100))  # Position the rectangle behind the bullet
+
+   ## def start_smoking(self):
+     ##   self.smokeFrames = 120  ## 2 seconds
+
+    def draw_smoke(self, surface):        
+        if (self.smokeFrames > 0):
+            # Draw smoke effect behind the bullet
+            smoke_pos = (screenWidth//2-50, screenHeight//2-50)  # Position the smoke behind the bullet
+            surface.blit(self.smokeSurface, smoke_pos)
+            self.smokeFrames -= 1  # Decrease the number of smoke frames left
+
+
 
 class AsteroidManager:
     def __init__(self):
@@ -296,8 +337,10 @@ asteroid1 = None
 ## Load main Font
 fontMain = pygame.font.Font(os.path.join(localResourcesPath, 'C64_Pro_Mono-STYLE.ttf'), 20)
 
+## Play background music
 pygame.mixer.music.load(os.path.join(localResourcesPath,"background.mp3"))
 pygame.mixer.music.play(-1) 
+pygame.mixer.music.set_volume(0.2)
 
 # Main Game Loop
 while True:
@@ -321,7 +364,8 @@ while True:
                 if not collisionManager.shipExploded:
                     fire = True
                     myBullets.add_bullet(Bullet(screenWidth // 2, screenHeight // 2, speed=10, angle=myShip.rotationAngle))  # Create a bullet instance
-                    shoot_sound.play()                   
+                    
+
             elif event.key == pygame.constants.K_RETURN and collisionManager.shipExploded:
                 # Restart the game
                 collisionManager.shipExploded = False
@@ -339,11 +383,11 @@ while True:
 
     if keys[pygame.K_RIGHT]:
         print("Right arrow is being held down")
-        myShip.rotateclockwise(1)
+        myShip.rotateclockwise(2)
 
     elif keys[pygame.K_LEFT]:
         print("Left arrow is being held down")
-        myShip.rotateclockwise(-1)
+        myShip.rotateclockwise(-2)
 
     ############################
     # Update game state
@@ -379,6 +423,8 @@ while True:
     screen.blit(bg_surface, (0, bg_y2))
 
     myBullets.draw_bullets(screen)  # Draw the bullets on the screen
+
+    myBullets.draw_smoke(screen)
 
     # Draw the ship on top of the bullets so it looks like they are comign out of the ship
     if (not collisionManager.shipExploded):
